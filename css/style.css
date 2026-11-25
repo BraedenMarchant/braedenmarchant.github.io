@@ -546,6 +546,21 @@ p {
     object-fit: contain;
 }
 
+.project-detail-images-wide img {
+    width: 100%;
+    max-width: 100%;
+}
+
+.project-detail-images video {
+    width: 50%;
+    max-width: 425px;
+    max-height: 550px;
+
+    display: block;
+    object-fit: contain;
+    background: #000;
+}
+
 
 /* Back Link */
 

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Capstone - PEBBLE | Braeden Marchant</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+
+        <div class="nav-container">
+
+            <a href="index.html" class="logo">BM</a>
+
+            <div class="nav-links">
+                <a href="school-projects.html">School Projects</a>
+                <a href="personal-projects.html">Personal Projects</a>
+                <a href="work.html">Work Experience</a>
+                <a href="contact.html">Contact</a>
+            </div>
+
+        </div>
+
+    </nav>
+
+
+    <main class="page project-detail">
+
+        <!-- Project Header -->
+        <section class="page-header">
+
+            <p class="eyebrow">
+                Capstone - Ongoing
+            </p>
+
+            <h1>PEBBLE</h1>
+
+            <p>
+                Portable EMG Based Biofeedback for Limb Exercise
+            </p>
+
+        </section>
+
+
+        <!-- Main Image -->
+        <section class="project-hero-image">
+
+            <img src="images/capstone/pebble_v1.jpg" alt="PEBBLE v1">
+
+        </section>
+
+
+        <!-- Overview -->
+        <section class="project-detail-section">
+
+            <h2>Overview</h2>
+
+            <p>
+                <!-- TODO: Main capstone description goes here -->
+                The P.E.B.B.L.E. is comprised of hardware and software components which together 
+produce a physical therapy tool for patients with limited mobility. This device takes the 
+patient’s EMG signals from the targeted muscle(s) using electrodes and can recognize 
+specific movements. Through a Machine Learning (ML) model, the EMG signals are 
+classified and mapped to game inputs that allow the patient to play a simple game by 
+performing specified movements.
+            </p>
+
+        </section>
+
+
+        <!-- PEBBLE v0 -->
+        <section class="project-detail-section">
+
+            <h2>PEBBLE v0</h2>
+
+            <p>
+                <!-- TODO: v0 description goes here -->
+                The first iteration of PEBBLE inlcuded a single channel proof of
+                concept that used an INA333 to amplify the emg signals along with
+                a simple low pass filter. The signal was polled at 1kHz on an esp32
+                using the on board ADC. The stronger EMG signal = brighter LED.
+            
+            </p>
+
+            <div class="project-detail-images">
+
+                <img src="images/capstone/pebble_v0.jpg" alt="PEBBLE v0">
+
+                <video controls muted playsinline preload="metadata">
+                    <source src="images/capstone/pebble_v0.mp4" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+
+            </div>
+
+        </section>
+
+
+        <!-- PEBBLE v1 -->
+        <section class="project-detail-section">
+
+            <h2>PEBBLE v1</h2>
+
+            <p>
+                <!-- TODO: v1 description goes here -->
+                The next iteration of PEBBLE inlcuded adding 4 channels for multiple movements.
+                We were able to create calibration data using our device and a "live" test
+                sequence which we used to test our LDA based machine learning model.
+            </p>
+
+            <div class="project-detail-images">
+
+                <img src="images/capstone/pebble_v1.jpg" alt="PEBBLE v1">
+
+                <video controls muted playsinline preload="metadata">
+                    <source src="images/capstone/pebble_v1.mp4" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+
+            </div>
+
+            <div class="project-detail-images">
+
+                <img src="images/capstone/live1.png"
+                     alt="Live EMG signals from all 4 channels">
+
+                <img src="images/capstone/FFT-notch%20filter.png"
+                     alt="FFT confirming the 60 Hz notch filter and its harmonics">
+
+            </div>
+
+        </section>
+
+
+        <!-- Technologies -->
+        <section class="project-detail-section">
+
+            <h2>Technologies</h2>
+
+            <div class="tags">
+
+                <span>EMG</span>
+                <span>Embedded Systems</span>
+                <span>Biofeedback</span>
+
+            </div>
+
+        </section>
+
+
+        <!-- Back -->
+        <a href="school-projects.html" class="back-link">
+            ← Back to School Projects
+        </a>
+
+    </main>
+
+
+    <footer>
+        <p>© 2026 Braeden Marchant</p>
+    </footer>
+
+</body>
+</html>

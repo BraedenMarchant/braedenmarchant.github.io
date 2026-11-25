@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Custom Hexpad | Braeden Marchant</title>
+    <title>Custom FPV Drone | Braeden Marchant</title>
 
     <link rel="stylesheet" href="css/style.css">
 </head>
@@ -37,14 +37,14 @@
         <section class="page-header">
 
             <p class="eyebrow">
-                ELECTRONICS / EMBEDDED SYSTEMS
+                Electronics / Embedded Systems - Ongoing
             </p>
 
-            <h1>Custom 75mm FPV Drone **WIP**</h1>
+            <h1>Custom 75mm FPV Drone</h1>
 
             <p>
-                A custom built 75mm FPV drone. Built with betaFPV 5in1
-                flight controller and programmed in Betaflight.
+                A micro FPV drone built in two stages: first with an off-the-shelf
+                flight controller, then with a flight controller I'm designing myself.
             </p>
 
         </section>
@@ -53,7 +53,7 @@
         <!-- Main Image -->
         <section class="project-hero-image">
 
-            <img src="images/fpv_drone_1.png" alt="Custom Drone">
+            <img src="images/fpv_drone_1.png" alt="Custom 75mm FPV drone">
 
         </section>
 
@@ -64,42 +64,72 @@
             <h2>Overview</h2>
 
             <p>
-                I am currently working on building a 75mm FPV Drone. During this
-                project I will focus on my electronics skills and working with RF.
-                The plan for this project is to first create a drone with an existing 
-                flight controller, but in the future I would like to design my own.
+                This project is about building my electronics and RF skills on a
+                real piece of hardware. Version 1 is a working 75mm drone built
+                around an existing flight controller, which gives me a reference
+                build to fly and tune. Version 2 replaces that board with my own
+                flight controller, designed in KiCad.
             </p>
 
         </section>
 
 
-        <!-- Design -->
+        <!-- Drone v1 -->
         <section class="project-detail-section">
 
-            <h2>Design</h2>
+            <h2>Drone v1 - Off-the-Shelf Flight Controller</h2>
 
             <p>
-                The plan for this project is to first create a drone using an
-                exisiting flight controller and frame. Once done, I will move
-                to design my own flight controller and 3D-print the frames with
-                a lightweight PLA filament.
+                The first version uses a BetaFPV 5-in-1 flight controller with an
+                ELRS receiver, configured in Betaflight. I wired and soldered
+                the camera, video transmitter and power leads to the board, and
+                started 3D printing the frame.
             </p>
-
-        </section>
-
-
-        <!-- Images -->
-        <section class="project-detail-section">
-
-            <h2>Build Process</h2>
 
             <div class="project-detail-images">
 
-                <img src="images/drone/fc.png" alt="FC">
+                <img src="images/drone/fc.png" alt="BetaFPV flight controller">
 
-                <img src="images/drone/3dprint.png" alt="3D Print Frame">
+                <img src="images/drone/3dprint.png" alt="3D printed drone frame">
 
-                <img src="images/drone/fpv_solder1.png" alt="Soldering">
+            </div>
+
+            <div class="project-detail-images">
+
+                <img src="images/drone/fpv_solder1.png" alt="Soldering the flight controller">
+
+                <img src="images/drone/fpv_solder2.png" alt="Camera wired to the flight controller">
+
+            </div>
+
+        </section>
+
+
+        <!-- Drone v2 -->
+        <section class="project-detail-section">
+
+            <h2>Drone v2 - Custom Flight Controller</h2>
+
+            <p>
+                For the second version I'm designing my own flight controller in
+                KiCad. The schematic is built around an STM32F405 microcontroller
+                with an ICM-42688-P gyro on SPI, an AT7456E for the on-screen
+                display, and a W25Q128 flash chip for blackbox logging.
+                Power comes from a TPS54202 buck converter stepping the battery
+                down to 5V, followed by an AP2112K 3.3V regulator for the logic
+                and a separate low-noise LP5907 regulator just for the gyro.
+                A USB-C port with USBLC6 ESD protection handles configuration
+                and flashing.
+            </p>
+
+            <p>
+                Next steps are finishing the schematic, laying out the PCB, and
+                getting the board fabricated and assembled.
+            </p>
+
+            <div class="project-detail-images project-detail-images-wide">
+
+                <img src="images/drone/schem_v0.png" alt="Flight controller schematic in KiCad">
 
             </div>
 
@@ -113,9 +143,11 @@
 
             <div class="tags">
 
-                <span>Electronics</span>
+                <span>KiCad</span>
+                <span>PCB Design</span>
+                <span>STM32</span>
+                <span>Betaflight</span>
                 <span>RF</span>
-                <span>CAD</span>
                 <span>3D Printing</span>
                 <span>Soldering</span>
                 <span>Embedded Systems</span>
