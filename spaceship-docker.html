@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Spaceship Docker | Braeden Marchant</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+
+        <div class="nav-container">
+
+            <a href="index.html" class="logo">BM</a>
+
+            <div class="nav-links">
+                <a href="school-projects.html">School Projects</a>
+                <a href="personal-projects.html">Personal Projects</a>
+                <a href="work.html">Work Experience</a>
+                <a href="contact.html">Contact</a>
+            </div>
+
+        </div>
+
+    </nav>
+
+
+    <main class="page project-detail">
+
+        <!-- Project Header -->
+        <section class="page-header">
+
+            <p class="eyebrow">
+                EMBEDDED SYSTEMS / SENSOR FUSION
+            </p>
+
+            <h1>Spaceship Docker</h1>
+
+            <p>
+                An attitude-alignment game built on an ESP32-S3 and an MPU6050 IMU.
+                Tilt the board to line it up with a random target orientation and
+                hold it there, like lining up a spacecraft with a docking port.
+            </p>
+
+        </section>
+
+
+        <!-- Main Image -->
+        <section class="project-hero-image">
+
+            <img src="images/spaceship-docker/visualizer-align.jpg"
+                 alt="Visualizer showing the board's live orientation and the target wireframe">
+
+        </section>
+
+
+        <!-- Overview -->
+        <section class="project-detail-section">
+
+            <h2>Overview</h2>
+
+            <p>
+                The ESP32-S3 reads the MPU6050 over I²C, estimates the board's
+                roll and pitch in real time, and compares them to a randomly
+                chosen target orientation. To pass, the board has to stay within
+                5° of the target for 3 seconds. A Python desktop app shows
+                the board's real orientation in 3D next to the target, so you
+                can see exactly how to move it.
+            </p>
+
+        </section>
+
+
+        <!-- Firmware -->
+        <section class="project-detail-section">
+
+            <h2>Firmware: Estimating Orientation</h2>
+
+            <p>
+                Neither sensor on the IMU is reliable on its own. The
+                accelerometer gives an absolute tilt from gravity but is noisy
+                whenever the board moves. The gyroscope is smooth but drifts as
+                its rate is integrated over time. The firmware combines the two
+                with a <strong>complementary filter</strong> running at
+                100&nbsp;Hz: it trusts the integrated gyro for 98% of each
+                update and uses the accelerometer to slowly pull out the drift.
+            </p>
+
+            <p>
+                I read the MPU6050 directly through its registers instead of
+                using a library: waking the chip, setting its internal ~44&nbsp;Hz
+                low-pass filter, and reading accelerometer and gyro data in one
+                14-byte burst over 400&nbsp;kHz I²C. At power-up, the firmware
+                averages 200 gyro readings while the board sits still to measure
+                and remove the gyro's offset.
+            </p>
+
+        </section>
+
+
+        <!-- Game logic -->
+        <section class="project-detail-section">
+
+            <h2>Alignment Logic</h2>
+
+            <p>
+                Each new target is a random roll and pitch, always at least 20°
+                away from the current orientation, so every round takes a real
+                move. The error is the angular distance between the board and the
+                target. Once it drops under 5°, a hold timer starts. Drifting
+                back out resets the timer, and staying in for 3 seconds passes
+                the round. The board streams its state over serial 100 times a
+                second, and a new target can be requested from the computer.
+            </p>
+
+        </section>
+
+
+        <!-- Visualizer -->
+        <section class="project-detail-section">
+
+            <h2>3D Visualizer</h2>
+
+            <p>
+                The desktop app, written in Python with Pygame, reads the serial
+                stream on a background thread. It draws the board as a shaded 3D
+                box using my own rotation, perspective-projection and
+                face-sorting code (no 3D engine), with the target drawn as a
+                white wireframe. The board fades from red to yellow to green as
+                it gets closer to the target, and a progress bar fills while it
+                holds steady.
+            </p>
+
+            <div class="project-detail-images">
+
+                <img src="images/spaceship-docker/visualizer-hold.jpg"
+                     alt="Board aligned with the target, hold timer filling">
+
+                <img src="images/spaceship-docker/visualizer-passed.jpg"
+                     alt="Round passed">
+
+            </div>
+
+        </section>
+
+
+        <!-- Technologies -->
+        <section class="project-detail-section">
+
+            <h2>Technologies</h2>
+
+            <div class="tags">
+
+                <span>ESP32-S3</span>
+                <span>MPU6050 IMU</span>
+                <span>I²C</span>
+                <span>Sensor Fusion</span>
+                <span>C++ / Arduino</span>
+                <span>Python</span>
+                <span>Pygame</span>
+                <span>Serial / UART</span>
+
+            </div>
+
+        </section>
+
+
+        <!-- Back -->
+        <a href="personal-projects.html" class="back-link">
+            ← Back to Personal Projects
+        </a>
+
+    </main>
+
+
+    <footer>
+        <p>© 2026 Braeden Marchant</p>
+    </footer>
+
+</body>
+</html>
