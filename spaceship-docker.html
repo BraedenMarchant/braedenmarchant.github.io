@@ -48,14 +48,46 @@
                 hold it there, like lining up a spacecraft with a docking port.
             </p>
 
+            <div class="hero-buttons">
+                <a href="#play" class="button">Play version 2</a>
+                <a href="#version-1" class="button button-outline">See version 1</a>
+            </div>
+
         </section>
 
 
         <!-- Main Image -->
         <section class="project-hero-image">
 
-            <img src="images/spaceship-docker/visualizer-align.jpg"
-                 alt="Visualizer showing the board's live orientation and the target wireframe">
+            <a href="#play">
+                <img src="images/spaceship-docker/v2-docking.jpg"
+                     alt="Version 2 of the game: a spacecraft lined up with a space station's docking port">
+            </a>
+
+            <p class="image-caption">
+                Version 2, the latest: a 3D docking mission you can play in the browser.
+            </p>
+
+        </section>
+
+
+        <!-- Version 1: original project -->
+        <section class="project-detail-section version-intro" id="version-1">
+
+            <p class="eyebrow">VERSION 1 / THE ORIGINAL</p>
+
+            <h2>Desktop Visualizer</h2>
+
+            <div class="project-hero-image">
+
+                <img src="images/spaceship-docker/visualizer-align.jpg"
+                     alt="Visualizer showing the board's live orientation and the target wireframe">
+
+                <p class="image-caption">
+                    Version 1: tilt the board to match the white wireframe.
+                </p>
+
+            </div>
 
         </section>
 
@@ -150,6 +182,41 @@
         </section>
 
 
+        <!-- Version 2: playable game -->
+        <section class="project-detail-section project-game" id="play">
+
+            <p class="eyebrow">VERSION 2 / THE LATEST</p>
+
+            <h2>Playable in the Browser</h2>
+
+            <p>
+                The first version, shown above, was about matching an angle and
+                holding it. Tturns that into a full docking
+                mission in a 3D scene built with Three.js. You have to dock
+                before the clock runs out, then hold steady through a fuel
+                transfer while thrusters misfire and knock the ship off course.
+                Fast, jerky moves burn fuel. There are three difficulty levels,
+                and the station can be static, drifting or tumbling.
+            </p>
+
+            <p>
+                The browser can read the real ESP32 over Web Serial, or run a
+                demo with the firmware's mission logic ported to JavaScript, so
+                no hardware is needed. Choose <strong>Play demo</strong> and
+                steer with your mouse: line the ship up with the white
+                wireframe and hold it there.
+            </p>
+
+            <iframe class="game-frame" src="space_docker.html"
+                    title="Spaceship Docking game" loading="lazy"></iframe>
+
+            <a href="space_docker.html" target="_blank" class="button">
+                Open full screen in a new tab
+            </a>
+
+        </section>
+
+
         <!-- Technologies -->
         <section class="project-detail-section">
 
@@ -164,6 +231,9 @@
                 <span>C++ / Arduino</span>
                 <span>Python</span>
                 <span>Pygame</span>
+                <span>JavaScript</span>
+                <span>Three.js</span>
+                <span>Web Serial</span>
                 <span>Serial / UART</span>
 
             </div>

@@ -315,7 +315,8 @@ p {
     margin-bottom: 80px;
 }
 
-.page-header > p:last-child {
+.page-header > p:last-child,
+.page-header > p:has(+ .hero-buttons) {
     margin-top: 25px;
 
     font-size: 18px;
@@ -501,6 +502,15 @@ p {
 }
 
 
+.image-caption {
+    margin-top: 15px;
+
+    text-align: center;
+
+    font-size: 14px;
+}
+
+
 /* Detail Sections */
 
 .project-detail-section {
@@ -559,6 +569,62 @@ p {
     display: block;
     object-fit: contain;
     background: #000;
+}
+
+
+/* Project Versions */
+
+.version-intro {
+    max-width: none;
+
+    margin-bottom: 0;
+
+    scroll-margin-top: 90px;
+}
+
+.version-intro h2,
+.project-game h2 {
+    font-size: 44px;
+}
+
+.project-detail-section .eyebrow {
+    font-size: 12px;
+}
+
+.project-detail-section .image-caption {
+    font-size: 14px;
+}
+
+
+/* Embedded Game */
+
+.project-game {
+    max-width: none;
+
+    scroll-margin-top: 90px;
+}
+
+.project-game p {
+    max-width: 850px;
+
+    margin-bottom: 15px;
+}
+
+.game-frame {
+    width: 100%;
+    height: 640px;
+    max-height: 85vh;
+    min-height: 480px;
+
+    margin: 20px 0;
+
+    border: none;
+    display: block;
+    background: #03050b;
+}
+
+.project-game .button {
+    color: white;
 }
 
 

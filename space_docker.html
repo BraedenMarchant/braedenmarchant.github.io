@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spaceship Docking</title>
+<style>
+  :root { --status: #6b7280; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #03050b; color: #e5e7eb;
+               font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .hud { position: fixed; pointer-events: none; }
+  .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+
+  #frame { inset: 6px; border: 4px solid var(--status); border-radius: 14px; }
+  #status { top: 18px; left: 50%; transform: translateX(-50%); width: min(860px, 92vw);
+            background: var(--status); color: #0b0d12; font-weight: 800; font-size: 21px;
+            padding: 12px 18px; border-radius: 10px; text-align: center; letter-spacing: .3px; }
+  #readout { top: 76px; left: 50%; transform: translateX(-50%); font-size: 14px; color: #aab1bd; white-space: nowrap; }
+  #alert { top: 22%; left: 50%; transform: translateX(-50%); font-size: 36px; font-weight: 900;
+           color: #ff4d4d; text-shadow: 0 0 18px rgba(255, 60, 60, .7); display: none; }
+
+  #mission { top: 110px; left: 28px; background: rgba(10, 14, 24, .72); border: 1px solid #222a3a;
+             border-radius: 12px; padding: 14px 18px; min-width: 210px; }
+  #mission .label { font-size: 12px; color: #8a93a3; text-transform: uppercase; letter-spacing: 1px; }
+  #clock { font-size: 44px; font-weight: 800; line-height: 1.1; margin-bottom: 8px; }
+  #mission .row { font-size: 15px; margin-top: 4px; }
+  #mission .row b { color: #fff; }
+
+  #fuel { top: 130px; right: 34px; width: 38px; bottom: 170px; }
+  #fuelTube { position: absolute; inset: 0; background: #1b2030; border-radius: 8px; overflow: hidden; }
+  #fuelFill { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; background: #33cc66; transition: background .3s; }
+  #fuel .cap { position: absolute; left: 50%; transform: translateX(-50%); font-size: 13px; white-space: nowrap; }
+  #fuel .top { top: -24px; color: #aab1bd; letter-spacing: 1px; }
+  #fuel .bottom { bottom: -26px; font-weight: 700; }
+
+  #bar { left: 24px; right: 24px; bottom: 22px; height: 30px; background: #1b2030; border-radius: 8px; overflow: hidden; }
+  #barFill { height: 100%; width: 0; background: #33cc66; }
+  #barLabel { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+              font-size: 14px; font-weight: 700; letter-spacing: .5px; color: #f3f4f6; }
+
+  #controls { left: 24px; bottom: 66px; pointer-events: auto; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+  .group { display: flex; gap: 4px; align-items: center; background: rgba(10, 14, 24, .72);
+           border: 1px solid #222a3a; border-radius: 10px; padding: 5px 6px; }
+  .group span { font-size: 11px; color: #8a93a3; text-transform: uppercase; letter-spacing: 1px; margin: 0 6px 0 4px; }
+  button { font: inherit; font-size: 14px; color: #d1d5db; background: #171c29; border: 1px solid #2c3446;
+           border-radius: 7px; padding: 6px 11px; cursor: pointer; }
+  button:hover { border-color: #4b5875; color: #fff; }
+  button.active { background: #2b5cff; border-color: #2b5cff; color: #fff; }
+  #help { right: 28px; bottom: 66px; font-size: 13px; color: #7d8696; text-align: right; line-height: 1.5; }
+
+  #start { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+           background: rgba(3, 5, 11, .78); backdrop-filter: blur(3px); }
+  #start .card { width: min(560px, 92vw); background: #0d1220; border: 1px solid #263048; border-radius: 16px;
+                 padding: 30px 32px; text-align: center; }
+  #start h1 { margin: 0 0 8px; font-size: 30px; }
+  #start p { color: #aab1bd; line-height: 1.5; margin: 10px 0; }
+  #start .buttons { display: flex; gap: 12px; justify-content: center; margin: 22px 0 8px; flex-wrap: wrap; }
+  #start .buttons button { font-size: 16px; padding: 11px 20px; }
+  #start .primary { background: #2b5cff; border-color: #2b5cff; color: #fff; }
+  #startMsg { color: #f59e0b; min-height: 1.4em; font-size: 14px; }
+
+  /* Smaller windows, including the embedded version on the portfolio page */
+  #scene { touch-action: none; }
+  @media (max-width: 1200px) { #help { display: none; } }
+  @media (max-width: 700px) {
+    #status { font-size: 14px; padding: 8px 10px; }
+    #readout { display: none; }
+    #mission { top: 68px; left: 16px; padding: 8px 12px; min-width: 0; }
+    #clock { font-size: 24px; margin-bottom: 2px; }
+    #mission .row { font-size: 12px; margin-top: 1px; }
+    #fuel { top: 92px; right: 24px; width: 24px; bottom: 230px; }
+    #controls { left: 16px; right: 16px; gap: 6px; }
+    #controls button { font-size: 12px; padding: 5px 8px; }
+    #bar { left: 16px; right: 16px; }
+    #barLabel { font-size: 12px; }
+    #alert { font-size: 24px; width: 100%; text-align: center; }
+    #start .card { padding: 18px; }
+    #start h1 { font-size: 24px; }
+    #start p { font-size: 14px; }
+  }
+</style>
+<script type="importmap">
+  { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<div id="frame" class="hud"></div>
+<div id="status" class="hud">CHOOSE A CONNECTION TO START</div>
+<div id="readout" class="hud mono"></div>
+<div id="alert" class="hud">THRUSTER MISFIRE!</div>
+
+<div id="mission" class="hud">
+  <div class="label" id="clockLabel">Docking clock</div>
+  <div id="clock" class="mono">--.-</div>
+  <div class="row">Level <b id="levelName">-</b></div>
+  <div class="row">Target <b id="modeName">-</b></div>
+  <div class="row">Dock time <b id="dockTime">-</b></div>
+  <div class="row">Best <b id="bestTime">-</b></div>
+  <div class="row" id="rateRow" style="display:none">Spin match <b id="rateMatch">-</b></div>
+</div>
+
+<div id="fuel" class="hud">
+  <div id="fuelTube"><div id="fuelFill"></div></div>
+  <div class="cap top">FUEL</div>
+  <div class="cap bottom mono" id="fuelPct">100%</div>
+</div>
+
+<div id="controls" class="hud">
+  <div class="group"><span>Level</span>
+    <button data-cmd="1">Easy</button><button data-cmd="2">Normal</button><button data-cmd="3">Hard</button>
+  </div>
+  <div class="group"><span>Target</span>
+    <button data-cmd="S">Static</button><button data-cmd="D">Drifting</button><button data-cmd="T">Tumbling</button>
+  </div>
+  <div class="group"><button data-cmd="N">New mission (R)</button><button id="changeSource">Change source</button></div>
+</div>
+
+<div id="help" class="hud" >
+  <div id="sourceLabel"></div>
+  R new mission &middot; 1/2/3 level &middot; S/D/T target
+</div>
+
+<div id="bar" class="hud"><div id="barFill"></div><div id="barLabel"></div></div>
+
+<div id="start">
+  <div class="card">
+    <h1>Spaceship Docking</h1>
+    <p>Fly a spacecraft by tilting an ESP32-S3 + MPU6050. Dock with the station before the clock runs out,
+       then hold steady through the fuel transfer while thrusters misfire. Fast, jerky moves burn fuel.</p>
+    <div class="buttons">
+      <button id="connectBtn" class="primary">Connect ESP32</button>
+      <button id="demoBtn">Play demo (mouse)</button>
+    </div>
+    <div id="startMsg"></div>
+    <p style="font-size:13px">Connecting needs Chrome or Edge on a desktop (Web Serial). Close the Arduino Serial
+       Monitor first, and keep the board still for a second while it calibrates.</p>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+
+// ============================================================================
+// Settings
+// ============================================================================
+// How the GY-521 sits on your breadboard (hardware only; the demo ignores this).
+const MOUNT = { swapRollPitch: true, rollSign: 1, pitchSign: 1 };
+const BAUD = 115200;
+const FAR_DEG = 40;                 // error at which the colour is fully red
+const STATE = { ALIGNING: 0, TRANSFERRING: 1, COMPLETE: 2, FAILED: 3, ABORTED: 4 };
+const LEVEL_NAMES = ['Easy', 'Normal', 'Hard'];
+const MODE_NAMES = ['Static', 'Drifting', 'Tumbling'];
+const FIELDS = ['roll', 'pitch', 'tRoll', 'tPitch', 'err', 'holdMs', 'state', 'fuel', 'transferPct', 'alert',
+                'timeLeftMs', 'dockMs', 'level', 'mode', 'rateErr', 'tol', 'holdReq', 'rateTol'];
+
+let source = null;                  // { kind: 'serial' | 'demo', send(char) }
+let latest = null;                  // newest telemetry
+let lastRx = 0;
+let linkError = '';
+
+// ============================================================================
+// Telemetry: parse one serial line (18 comma-separated numbers)
+// ============================================================================
+function parseLine(line) {
+  const parts = line.split(',');
+  if (parts.length !== FIELDS.length) return null;     // boot messages, partial lines
+  const t = {};
+  for (let i = 0; i < parts.length; i++) {
+    const v = Number(parts[i]);
+    if (parts[i].trim() === '' || !Number.isFinite(v)) return null;
+    t[FIELDS[i]] = v;
+  }
+  return t;
+}
+
+// ============================================================================
+// Source 1: the real ESP32 over Web Serial
+// ============================================================================
+async function connectSerial() {
+  const port = await navigator.serial.requestPort();
+  await port.open({ baudRate: BAUD });
+  const writer = port.writable.getWriter();
+  const encoder = new TextEncoder();
+  source = { kind: 'serial', send: c => writer.write(encoder.encode(c)).catch(() => {}) };
+  readLoop(port);
+}
+
+async function readLoop(port) {
+  const decoder = new TextDecoderStream();
+  port.readable.pipeTo(decoder.writable).catch(() => {});
+  const reader = decoder.readable.getReader();
+  let buffer = '';
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += value;
+      let i;
+      while ((i = buffer.indexOf('\n')) >= 0) {
+        const t = parseLine(buffer.slice(0, i).trim());
+        buffer = buffer.slice(i + 1);
+        if (t) { latest = t; lastRx = performance.now(); }
+      }
+      if (buffer.length > 2000) buffer = '';             // never let junk pile up
+    }
+  } catch (e) {
+    linkError = e.message || 'Serial link lost';
+  }
+}
+
+// ============================================================================
+// Source 2: demo mode - the firmware's mission logic, ported to JavaScript,
+// driven by the mouse instead of the IMU. Keep in sync with spaceium_adcs.ino.
+// ============================================================================
+const LEVELS = [
+  { tol: 7.0, hold: 2000, limit: 40000, dAmp: 10, dRate: 0.3, tTilt: 20, tRate: 0.4, rateTol: 12, kickMin: 6,  kickMax: 10 },
+  { tol: 5.0, hold: 3000, limit: 30000, dAmp: 15, dRate: 0.5, tTilt: 25, tRate: 0.6, rateTol: 8,  kickMin: 8,  kickMax: 15 },
+  { tol: 3.5, hold: 4000, limit: 20000, dAmp: 20, dRate: 0.8, tTilt: 30, tRate: 0.9, rateTol: 5,  kickMin: 10, kickMax: 18 },
+];
+const FUEL_START = 100, FREE_RATE = 15, BURN_GAIN = 0.004, MAX_BURN = 20, TRANSFER_MS = 10000;
+const KICK_MIN_MS = 2500, KICK_MAX_MS = 5000, MAX_OFFSET = 20, ALERT_MS = 1500;
+const randInt = (a, b) => a + Math.floor(Math.random() * (b - a));   // [a, b), like Arduino random()
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+class DemoSim {
+  constructor() {
+    this.level = 1; this.mode = 0; this.ms = 0;
+    this.roll = 0; this.pitch = 0; this.inRoll = 0; this.inPitch = 0;
+    this.newMission();
+  }
+  command(c) {
+    c = c.toUpperCase();
+    if (c === 'N') this.newMission();
+    else if (c >= '1' && c <= '3') { this.level = Number(c) - 1; this.newMission(); }
+    else if (c === 'S') { this.mode = 0; this.newMission(); }
+    else if (c === 'D') { this.mode = 1; this.newMission(); }
+    else if (c === 'T') { this.mode = 2; this.newMission(); }
+  }
+  updateTarget(t) {
+    const L = LEVELS[this.level];
+    if (this.mode === 1) {
+      this.tRoll = this.baseRoll + L.dAmp * Math.sin(L.dRate * t + this.phase);
+      this.tPitch = this.basePitch + L.dAmp * Math.sin(0.7 * L.dRate * t + 2 * this.phase);
+    } else if (this.mode === 2) {
+      this.tRoll = L.tTilt * Math.sin(L.tRate * t + this.phase);
+      this.tPitch = L.tTilt * Math.cos(L.tRate * t + this.phase);
+    } else {
+      this.tRoll = this.baseRoll; this.tPitch = this.basePitch;
+    }
+  }
+  newMission() {
+    Object.assign(this, { fuel: FUEL_START, transferMs: 0, offRoll: 0, offPitch: 0, rateErr: 0,
+                          holding: false, holdMs: 0, dockMs: 0, state: STATE.ALIGNING, lastKick: 0 });
+    this.missionStart = this.ms;
+    this.timeLeftMs = LEVELS[this.level].limit;
+    this.phase = randInt(0, 628) / 100;
+    if (this.mode === 1) {
+      this.baseRoll = randInt(-25, 26); this.basePitch = randInt(-20, 21);
+    } else {
+      do { this.baseRoll = randInt(-45, 46); this.basePitch = randInt(-40, 41); }
+      while (this.mode === 0 && Math.hypot(this.baseRoll - this.roll, this.basePitch - this.pitch) < 20);
+    }
+    this.updateTarget(0);
+    this.prevTR = this.tRoll; this.prevTP = this.tPitch;
+    this.shipRoll = this.roll; this.shipPitch = this.pitch;
+    this.err = Math.hypot(this.shipRoll - this.tRoll, this.shipPitch - this.tPitch);
+  }
+  misfire() {
+    const L = LEVELS[this.level];
+    const kick = randInt(L.kickMin, L.kickMax + 1) * (randInt(0, 2) ? 1 : -1);
+    if (randInt(0, 2)) this.offRoll = clamp(this.offRoll + kick, -MAX_OFFSET, MAX_OFFSET);
+    else this.offPitch = clamp(this.offPitch + kick, -MAX_OFFSET, MAX_OFFSET);
+    this.lastKick = this.ms;
+    this.nextKick = this.ms + randInt(KICK_MIN_MS, KICK_MAX_MS);
+  }
+  step(dt) {                          // one 100 Hz firmware loop
+    this.ms += dt * 1000;
+    const ms = this.ms, L = LEVELS[this.level];
+
+    // Virtual board follows the mouse with a short lag: quick mouse moves = fast rotation
+    const k = Math.min(1, dt / 0.12);
+    const nr = this.roll + (this.inRoll - this.roll) * k;
+    const np = this.pitch + (this.inPitch - this.pitch) * k;
+    const gx = (nr - this.roll) / dt, gy = (np - this.pitch) / dt;
+    this.roll = nr; this.pitch = np;
+
+    this.updateTarget((ms - this.missionStart) / 1000);
+    const trr = (this.tRoll - this.prevTR) / dt, trp = (this.tPitch - this.prevTP) / dt;
+    this.prevTR = this.tRoll; this.prevTP = this.tPitch;
+    this.rateErr += (Math.hypot(gx - trr, gy - trp) - this.rateErr) * Math.min(1, dt / 0.25);
+
+    this.shipRoll = this.roll + this.offRoll;
+    this.shipPitch = this.pitch + this.offPitch;
+    this.err = Math.hypot(this.shipRoll - this.tRoll, this.shipPitch - this.tPitch);
+    const aligned = this.err < L.tol && (this.mode !== 2 || this.rateErr < L.rateTol);
+
+    if (this.state === STATE.ALIGNING || this.state === STATE.TRANSFERRING) {
+      const rate = Math.hypot(gx, gy);
+      if (rate > FREE_RATE) this.fuel -= Math.min(MAX_BURN, BURN_GAIN * (rate - FREE_RATE) ** 2) * dt;
+      if (this.fuel <= 0) { this.fuel = 0; this.state = STATE.FAILED; }
+    }
+
+    this.holdMs = 0;
+    if (this.state === STATE.ALIGNING) {
+      const elapsed = ms - this.missionStart;
+      this.timeLeftMs = Math.max(0, L.limit - elapsed);
+      if (aligned) {
+        if (!this.holding) { this.holding = true; this.holdStart = ms; }
+        this.holdMs = ms - this.holdStart;
+      } else {
+        this.holding = false;
+      }
+      if (this.holding && this.holdMs >= L.hold) {
+        this.dockMs = elapsed;
+        this.state = STATE.TRANSFERRING;
+        this.lastKick = 0;
+        this.nextKick = ms + randInt(KICK_MIN_MS, KICK_MAX_MS);
+      } else if (this.timeLeftMs === 0) {
+        this.state = STATE.ABORTED;
+      }
+    } else if (this.state === STATE.TRANSFERRING) {
+      if (aligned) this.transferMs += dt * 1000;
+      if (ms >= this.nextKick) this.misfire();
+      if (this.transferMs >= TRANSFER_MS) this.state = STATE.COMPLETE;
+    }
+  }
+  telemetry() {
+    const L = LEVELS[this.level];
+    return {
+      roll: this.shipRoll, pitch: this.shipPitch, tRoll: this.tRoll, tPitch: this.tPitch, err: this.err,
+      holdMs: this.holdMs, state: this.state, fuel: this.fuel,
+      transferPct: 100 * Math.min(this.transferMs, TRANSFER_MS) / TRANSFER_MS,
+      alert: this.state === STATE.TRANSFERRING && this.lastKick !== 0 && this.ms - this.lastKick < ALERT_MS ? 1 : 0,
+      timeLeftMs: this.timeLeftMs, dockMs: this.dockMs, level: this.level + 1, mode: this.mode,
+      rateErr: this.rateErr, tol: L.tol, holdReq: L.hold, rateTol: L.rateTol,
+    };
+  }
+}
+
+let sim = null;
+function startDemo() {
+  sim = new DemoSim();
+  source = { kind: 'demo', send: c => sim.command(c) };
+}
+
+// Demo controls: the ship's nose follows the mouse
+window.addEventListener('pointermove', e => {
+  if (!sim) return;
+  sim.inRoll = (e.clientX / innerWidth * 2 - 1) * 60;    // mouse right = bank right
+  sim.inPitch = (e.clientY / innerHeight * 2 - 1) * 50;  // mouse down = nose down
+});
+
+// ============================================================================
+// Attitude -> three.js rotation
+// Firmware frame: x forward, y left, z up. three.js: x right, y up, z toward camera.
+// ============================================================================
+const DEG = Math.PI / 180;
+const AXIS = [1, 2, 0], SIGN = [-1, 1, -1];     // three axis i = SIGN[i] * world axis AXIS[i]
+
+function attitudeMatrix(roll, pitch, applyMount) {
+  if (applyMount) {
+    if (MOUNT.swapRollPitch) [roll, pitch] = [pitch, roll];
+    roll *= MOUNT.rollSign; pitch *= MOUNT.pitchSign;
+  }
+  const r = roll * DEG, p = pitch * DEG;
+  const cr = Math.cos(r), sr = Math.sin(r), cp = Math.cos(p), sp = Math.sin(p);
+  const R = [[cp, sp * sr, sp * cr], [0, cr, -sr], [-sp, cp * sr, cp * cr]];   // Ry(pitch) * Rx(roll)
+  const m = new THREE.Matrix4();
+  const M = [0, 1, 2].map(i => [0, 1, 2].map(j => SIGN[i] * SIGN[j] * R[AXIS[i]][AXIS[j]]));
+  m.set(M[0][0], M[0][1], M[0][2], 0, M[1][0], M[1][1], M[1][2], 0, M[2][0], M[2][1], M[2][2], 0, 0, 0, 0, 1);
+  return m;
+}
+
+// ============================================================================
+// Scene
+// ============================================================================
+const canvas = document.getElementById('scene');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x03050b);
+const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 1000);
+camera.position.set(6, 5, 17);
+camera.lookAt(0, 0, 3);
+
+scene.add(new THREE.HemisphereLight(0xbfd4ff, 0x1a1a2a, 0.7));
+const sun = new THREE.DirectionalLight(0xffffff, 1.8);
+sun.position.set(8, 12, 10);
+scene.add(sun);
+
+// Stars and a planet for scale
+{
+  const n = 1800, pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const u = Math.random() * 2 - 1, a = Math.random() * Math.PI * 2, rad = 250 + Math.random() * 150;
+    const s = Math.sqrt(1 - u * u);
+    pos.set([rad * s * Math.cos(a), rad * u, rad * s * Math.sin(a)], i * 3);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 1.1 })));
+  const planet = new THREE.Mesh(new THREE.SphereGeometry(70, 48, 48),
+    new THREE.MeshStandardMaterial({ color: 0x1d4f91, roughness: 0.9, emissive: 0x08162c }));
+  planet.position.set(-30, -95, -70);
+  scene.add(planet);
+}
+
+const hull = new THREE.MeshStandardMaterial({ color: 0xdfe3ea, metalness: 0.35, roughness: 0.45 });
+const darkHull = new THREE.MeshStandardMaterial({ color: 0x8d95a3, metalness: 0.5, roughness: 0.5 });
+const panelMat = new THREE.MeshStandardMaterial({ color: 0x223f8a, metalness: 0.7, roughness: 0.3 });
+const statusMat = new THREE.MeshStandardMaterial({ color: 0x888888, emissive: 0x444444, emissiveIntensity: 1 });
+
+function along(geometry) { geometry.rotateX(Math.PI / 2); return geometry; }   // y-axis shapes -> z-axis
+
+// Station: the docking port opens toward +z; the whole station takes the target attitude
+const station = new THREE.Group();
+{
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.12, 16, 48), statusMat);
+  const collar = new THREE.Mesh(along(new THREE.CylinderGeometry(1.0, 1.0, 1.2, 32)), darkHull);
+  collar.position.z = -0.6;
+  const module = new THREE.Mesh(along(new THREE.CylinderGeometry(1.8, 1.8, 4, 32)), hull);
+  module.position.z = -3.2;
+  station.add(ring, collar, module);
+  for (const side of [-1, 1]) {
+    const truss = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.15, 0.15), darkHull);
+    truss.position.set(side * 2.9, 0, -3.2);
+    const panel = new THREE.Mesh(new THREE.BoxGeometry(5, 0.06, 2.2), panelMat);
+    panel.position.set(side * 6.4, 0, -3.2);
+    station.add(truss, panel);
+  }
+  const corridor = new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0.3), new THREE.Vector3(0, 0, 11)]),
+    new THREE.LineDashedMaterial({ color: 0x88aaff, dashSize: 0.4, gapSize: 0.3, transparent: true, opacity: 0.6 }));
+  corridor.computeLineDistances();
+  station.add(corridor);
+}
+scene.add(station);
+
+// Ship: nose (and docking probe) points toward -z
+function buildShip() {
+  const ship = new THREE.Group();
+  const body = new THREE.Mesh(along(new THREE.CylinderGeometry(0.45, 0.55, 2.4, 24)), hull);
+  const nose = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.9, 24).rotateX(-Math.PI / 2), hull);
+  nose.position.z = -1.65;
+  const probe = new THREE.Mesh(along(new THREE.CylinderGeometry(0.05, 0.05, 0.6, 8)), darkHull);
+  probe.position.z = -2.35;
+  const wings = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.08, 0.9), darkHull);
+  wings.position.z = 0.4;
+  const fin = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.7, 0.6), darkHull);
+  fin.position.set(0, 0.45, 0.95);
+  const stripe = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.06, 12, 32), statusMat);
+  stripe.position.z = -0.3;
+  const engine = new THREE.Mesh(along(new THREE.CylinderGeometry(0.35, 0.42, 0.3, 20)), darkHull);
+  engine.position.z = 1.35;
+  ship.add(body, nose, probe, wings, fin, stripe, engine);
+  return ship;
+}
+const ship = buildShip();
+const flame = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 16), new THREE.MeshBasicMaterial({ color: 0x66ccff }));
+flame.position.z = 1.6;
+ship.add(flame);
+scene.add(ship);
+
+// Ghost: a faint wireframe ship at the target attitude - overlap it to align
+const ghost = buildShip();
+const ghostMat = new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.16 });
+ghost.traverse(o => { if (o.isMesh) o.material = ghostMat; });
+scene.add(ghost);
+ship.position.set(0, 0, 8);          // parked in front of the port until telemetry arrives
+ghost.visible = false;
+
+function resize() {
+  renderer.setSize(innerWidth, innerHeight, false);
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize);
+resize();
+
+// ============================================================================
+// HUD
+// ============================================================================
+const $ = id => document.getElementById(id);
+const GREEN = [51, 204, 102], YELLOW = [240, 200, 60], RED = [230, 60, 60], GREY = [107, 114, 128];
+const css = c => `rgb(${c[0]},${c[1]},${c[2]})`;
+const lerp = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+
+function errorColour(err, tol) {
+  if (err <= tol) return GREEN;
+  const t = Math.min(1, (err - tol) / (FAR_DEG - tol));
+  return t < 0.5 ? lerp(GREEN, YELLOW, t * 2) : lerp(YELLOW, RED, (t - 0.5) * 2);
+}
+
+const bestKey = t => `docking-best-${t.level}-${t.mode}`;
+function loadBest(t) { try { return Number(localStorage.getItem(bestKey(t))) || 0; } catch { return 0; } }
+function saveBest(t, ms) { try { localStorage.setItem(bestKey(t), String(ms)); } catch {} }
+
+let prevState = -1, newBest = false;
+let prevFuel = null, burnGlow = 0;
+let shipDist = 8;
+
+function updateHud(t, now, dt) {
+  const signalLost = source.kind === 'serial' && (now - lastRx > 1000 || linkError);
+  const st = t.state;
+
+  // Best docking times, saved in this browser per level and target mode
+  if (st === STATE.COMPLETE && prevState !== STATE.COMPLETE) {
+    const best = loadBest(t);
+    newBest = !best || t.dockMs < best;
+    if (newBest) saveBest(t, t.dockMs);
+  }
+  if (st === STATE.ALIGNING) newBest = false;
+  prevState = st;
+
+  // Status line and colour
+  let colour, text;
+  const spinOnly = t.mode === 2 && t.err < t.tol && t.rateErr >= t.rateTol;
+  if (signalLost)                    { colour = GREY;  text = linkError ? `LINK LOST: ${linkError}` : 'NO SIGNAL FROM ESP32'; }
+  else if (st === STATE.FAILED)      { colour = RED;   text = 'OUT OF FUEL - MISSION FAILED   (R = retry)'; }
+  else if (st === STATE.ABORTED)     { colour = RED;   text = 'DOCKING ABORTED - OUT OF TIME   (R = retry)'; }
+  else if (st === STATE.COMPLETE)    { colour = GREEN; text = `MISSION COMPLETE - docked in ${(t.dockMs / 1000).toFixed(1)} s` + (newBest ? '  NEW BEST!' : ''); }
+  else if (st === STATE.TRANSFERRING) {
+    colour = errorColour(t.err, t.tol);
+    text = t.err < t.tol ? 'FUEL TRANSFER IN PROGRESS' : `CORRECT DRIFT!   error ${t.err.toFixed(1)}°`;
+  } else {
+    colour = errorColour(t.err, t.tol);
+    text = t.holdMs > 0 ? `DOCKING  ${(t.holdMs / 1000).toFixed(1)} / ${(t.holdReq / 1000).toFixed(0)} s`
+         : spinOnly ? `MATCH THE SPIN RATE   off by ${t.rateErr.toFixed(0)}°/s`
+         : `ALIGN WITH THE PORT   error ${t.err.toFixed(1)}°`;
+  }
+  document.documentElement.style.setProperty('--status', css(colour));
+  $('status').textContent = text;
+  $('readout').textContent =
+    `SHIP roll ${t.roll.toFixed(1).padStart(6)}  pitch ${t.pitch.toFixed(1).padStart(6)}     ` +
+    `PORT roll ${t.tRoll.toFixed(1).padStart(6)}  pitch ${t.tPitch.toFixed(1).padStart(6)}`;
+  $('alert').style.display = t.alert && Math.floor(now / 200) % 2 === 0 ? 'block' : 'none';
+
+  // Mission panel
+  const clockSec = t.timeLeftMs / 1000;
+  const docked = t.dockMs > 0;                   // after docking, the clock shows your score
+  $('clockLabel').textContent = docked ? 'Docked in' : 'Docking clock';
+  $('clock').textContent = (docked ? t.dockMs / 1000 : clockSec).toFixed(1) + ' s';
+  $('clock').style.color = st === STATE.ALIGNING && clockSec < 5 ? css(RED) : '#fff';
+  $('levelName').textContent = LEVEL_NAMES[t.level - 1] ?? '-';
+  $('modeName').textContent = MODE_NAMES[t.mode] ?? '-';
+  $('dockTime').textContent = t.dockMs ? `${(t.dockMs / 1000).toFixed(1)} s` : '-';
+  const best = loadBest(t);
+  $('bestTime').textContent = best ? `${(best / 1000).toFixed(1)} s` : '-';
+  $('rateRow').style.display = t.mode === 2 ? 'block' : 'none';
+  $('rateMatch').textContent = `${t.rateErr.toFixed(0)} / ${t.rateTol.toFixed(0)}°/s`;
+  $('rateMatch').style.color = t.rateErr < t.rateTol ? css(GREEN) : css(YELLOW);
+  for (const b of document.querySelectorAll('#controls button[data-cmd]')) {
+    const c = b.dataset.cmd;
+    b.classList.toggle('active', c === String(t.level) || c === 'SDT'[t.mode]);
+  }
+
+  // Fuel gauge
+  const fuelColour = t.fuel > 50 ? GREEN : t.fuel > 20 ? YELLOW : RED;
+  $('fuelFill').style.height = `${t.fuel}%`;
+  $('fuelFill').style.background = css(fuelColour);
+  $('fuelPct').textContent = `${t.fuel.toFixed(0)}%`;
+  $('fuelPct').style.color = css(fuelColour);
+
+  // Progress bar: hold-to-dock, then fuel transfer
+  if (t.dockMs === 0) {                          // not docked yet: hold-to-dock progress
+    $('barFill').style.width = `${Math.min(100, 100 * t.holdMs / t.holdReq)}%`;
+    $('barFill').style.background = css(GREEN);
+    $('barLabel').textContent = `HOLD ${(t.holdReq / 1000).toFixed(0)} s WITHIN ${t.tol}°` +
+                                (t.mode === 2 ? ` AND ${t.rateTol}°/s` : '') + ' TO DOCK';
+  } else {
+    $('barFill').style.width = `${t.transferPct}%`;
+    $('barFill').style.background = '#3cb4f0';
+    $('barLabel').textContent = `FUEL TRANSFER ${t.transferPct.toFixed(0)}%`;
+  }
+
+  // Engine glow follows how fast fuel is burning
+  if (prevFuel !== null && dt > 0) {
+    const burnRate = Math.max(0, (prevFuel - t.fuel) / dt);           // % per second
+    burnGlow += (Math.min(1, burnRate / 8) - burnGlow) * Math.min(1, dt * 6);
+  }
+  prevFuel = t.fuel;
+
+  return { colour, signalLost };
+}
+
+// ============================================================================
+// Main loop
+// ============================================================================
+let lastFrame = performance.now(), demoAccumulator = 0;
+function frame(now) {
+  const dt = Math.min(0.25, (now - lastFrame) / 1000);
+  lastFrame = now;
+
+  if (source?.kind === 'demo') {                // run the simulated firmware at 100 Hz
+    demoAccumulator += dt;
+    while (demoAccumulator >= 0.01) { sim.step(0.01); demoAccumulator -= 0.01; }
+    latest = sim.telemetry();
+    lastRx = now;
+  }
+
+  if (source && latest) {
+    const t = latest;
+    const { colour, signalLost } = updateHud(t, now, dt);
+    const applyMount = source.kind === 'serial';
+
+    // Station takes the target attitude; ship sits on the station's approach corridor
+    const targetM = attitudeMatrix(t.tRoll, t.tPitch, applyMount);
+    station.quaternion.setFromRotationMatrix(targetM);
+    ship.quaternion.setFromRotationMatrix(attitudeMatrix(t.roll, t.pitch, applyMount));
+    ghost.quaternion.copy(station.quaternion);
+
+    const goal = signalLost ? 9
+      : t.state === STATE.ALIGNING ? 8 - 3 * Math.min(1, t.holdMs / t.holdReq)
+      : t.state === STATE.TRANSFERRING || t.state === STATE.COMPLETE ? 2.7
+      : 10;
+    shipDist += (goal - shipDist) * Math.min(1, dt * 3);
+    const axis = new THREE.Vector3(0, 0, 1).applyMatrix4(targetM);    // port's opening direction
+    ship.position.copy(axis).multiplyScalar(shipDist);
+    ghost.position.copy(ship.position);
+    ghost.visible = t.state === STATE.ALIGNING && !signalLost;
+
+    const c = new THREE.Color(colour[0] / 255, colour[1] / 255, colour[2] / 255);
+    statusMat.color.copy(c);
+    statusMat.emissive.copy(c).multiplyScalar(0.8);
+    flame.scale.setScalar(0.4 + 1.6 * burnGlow);
+    flame.material.color.setRGB(0.4 + 0.6 * burnGlow, 0.8, 1);
+  }
+
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// ============================================================================
+// Controls
+// ============================================================================
+function send(c) { if (source) source.send(c); }
+for (const b of document.querySelectorAll('#controls button[data-cmd]')) {
+  b.addEventListener('click', () => send(b.dataset.cmd));
+}
+$('changeSource').addEventListener('click', () => location.reload());
+addEventListener('keydown', e => {
+  const k = e.key.toUpperCase();
+  if (k === 'R' || k === 'N' || k === ' ') { send('N'); e.preventDefault(); }
+  else if ('123SDT'.includes(k) && k.length === 1) send(k);
+});
+
+function hideStart(label) {
+  $('start').style.display = 'none';
+  $('sourceLabel').textContent = label;
+}
+if (!('serial' in navigator)) {
+  $('connectBtn').disabled = true;
+  $('startMsg').textContent = 'This browser has no Web Serial. Use Chrome or Edge on a desktop, or play the demo.';
+}
+$('connectBtn').addEventListener('click', async () => {
+  try {
+    await connectSerial();
+    hideStart('Source: ESP32 over Web Serial');
+  } catch (e) {
+    $('startMsg').textContent = e.name === 'NotFoundError' ? 'No port selected.' : `Could not open the port: ${e.message}`;
+  }
+});
+$('demoBtn').addEventListener('click', () => {
+  startDemo();
+  hideStart('Source: demo (move the mouse to steer)');
+});
+</script>
+</body>
+</html>
