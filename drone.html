@@ -53,7 +53,8 @@
         <!-- Main Image -->
         <section class="project-hero-image">
 
-            <img src="images/fpv_drone_1.png" alt="Custom 75mm FPV drone">
+            <img src="images/drone/hero.jpg"
+                 alt="Custom 75mm FPV drone next to the schematic of its custom flight controller">
 
         </section>
 
@@ -111,8 +112,9 @@
             <p>
                 For the second version I'm designing my own flight controller in
                 KiCad. The schematic is built around an STM32F405 microcontroller
-                with an ICM-42688-P gyro on SPI, an AT7456E for the on-screen
-                display, and a W25Q128 flash chip for blackbox logging.
+                with an ICM-42688-P gyro on SPI, a DPS310 barometer on I²C, an
+                AT7456E for the on-screen display, and a W25Q128 flash chip for
+                blackbox logging.
                 Power comes from a TPS54202 buck converter stepping the battery
                 down to 5V, followed by an AP2112K 3.3V regulator for the logic
                 and a separate low-noise LP5907 regulator just for the gyro.
@@ -121,15 +123,54 @@
             </p>
 
             <p>
-                Next steps are finishing the schematic, laying out the PCB, and
-                getting the board fabricated and assembled.
+                The schematic is now complete, with every component value chosen
+                and the design split into five sheets. Next steps are laying out
+                the PCB and getting the board fabricated and assembled. Click a
+                sheet to see it full size.
             </p>
 
-            <div class="project-detail-images project-detail-images-wide">
+            <div class="schematic-grid">
 
-                <img src="images/drone/schem_v0.png" alt="Flight controller schematic in KiCad">
+                <figure class="wide">
+                    <a href="images/drone/schem_v1_mcu.png" target="_blank">
+                        <img src="images/drone/schem_v1_mcu.png" alt="Microcontroller schematic sheet" loading="lazy">
+                    </a>
+                    <figcaption>MCU: STM32F405, crystal, battery and current sensing, buzzer, LEDs and solder pads</figcaption>
+                </figure>
+
+                <figure class="wide">
+                    <a href="images/drone/schem_v1_power.png" target="_blank">
+                        <img src="images/drone/schem_v1_power.png" alt="Power schematic sheet" loading="lazy">
+                    </a>
+                    <figcaption>Power: 5V buck converter, 3.3V logic regulator and low-noise gyro regulator</figcaption>
+                </figure>
+
+                <figure>
+                    <a href="images/drone/schem_v1_sensors.png" target="_blank">
+                        <img src="images/drone/schem_v1_sensors.png" alt="Sensors schematic sheet" loading="lazy">
+                    </a>
+                    <figcaption>Sensors: gyro, barometer and blackbox flash</figcaption>
+                </figure>
+
+                <figure>
+                    <a href="images/drone/schem_v1_osd.png" target="_blank">
+                        <img src="images/drone/schem_v1_osd.png" alt="On-screen display schematic sheet" loading="lazy">
+                    </a>
+                    <figcaption>OSD: AT7456E between the camera and video transmitter</figcaption>
+                </figure>
+
+                <figure class="wide">
+                    <a href="images/drone/schem_v1_connectors.png" target="_blank">
+                        <img src="images/drone/schem_v1_connectors.png" alt="Connectors schematic sheet" loading="lazy">
+                    </a>
+                    <figcaption>Connectors: USB-C with ESD protection and the 8-pin ESC connector</figcaption>
+                </figure>
 
             </div>
+
+            <a href="images/drone/flight-controller-schematic.pdf" target="_blank" class="button">
+                View the full schematic (PDF)
+            </a>
 
         </section>
 

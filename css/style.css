@@ -572,6 +572,43 @@ p {
 }
 
 
+/* Schematic Sheets */
+
+.schematic-grid {
+    display: grid;
+
+    grid-template-columns: repeat(2, 1fr);
+
+    gap: 25px 20px;
+
+    margin: 30px 0;
+}
+
+.schematic-grid .wide {
+    grid-column: 1 / -1;
+}
+
+.schematic-grid img {
+    width: 100%;
+
+    display: block;
+
+    padding: 10px;
+
+    background: white;
+
+    border: 1px solid #ddd;
+}
+
+.schematic-grid figcaption {
+    margin-top: 8px;
+
+    font-size: 14px;
+
+    color: #666;
+}
+
+
 /* Project Versions */
 
 .version-intro {
@@ -970,6 +1007,10 @@ footer p {
 ========================= */
 
 @media (max-width: 700px) {
+
+    .schematic-grid {
+        grid-template-columns: 1fr;
+    }
 
     .project-detail-images {
         grid-template-columns: 1fr;
